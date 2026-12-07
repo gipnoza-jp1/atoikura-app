@@ -189,6 +189,11 @@
       <div><p class="profile-name" id="profile-name">アトイクラユーザー</p><p class="note">タップで名前を変更できるよ</p></div>
     </div>
     <div class="card profile-edit" id="profile-edit" hidden>
+      <input type="file" id="profile-file" accept="image/*" hidden>
+      <div class="profile-edit-btns top">
+        <button class="btn btn-soft" id="profile-image-btn">アイコン画像を選ぶ</button>
+        <button class="btn btn-plain" id="profile-image-reset">文字に戻す</button>
+      </div>
       <input type="text" class="memo-input" id="profile-input" maxlength="20" placeholder="名前を入力">
       <div class="profile-edit-btns">
         <button class="btn btn-plain" id="profile-cancel">キャンセル</button>

@@ -141,7 +141,10 @@ body{
 /* 設定 */
 .profile{display:flex; gap:16px; align-items:center; border-radius:16px; margin-top:16px; cursor:pointer;}
 .profile[hidden]{display:none;}
-.avatar{width:52px; height:52px; border-radius:50%; background:var(--light-orange); display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; color:var(--orange-dark); flex:none;}
+.avatar{width:52px; height:52px; border-radius:50%; background:var(--light-orange); display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; color:var(--orange-dark); flex:none; overflow:hidden;}
+.avatar img{width:100%; height:100%; object-fit:cover; display:block;}
+.profile-edit-btns.top{margin:0 0 12px;}
+.profile-edit-btns.top .btn{margin-top:0;}
 .profile-edit{border-radius:16px; margin-top:16px;}
 .profile-edit[hidden]{display:none;}
 .profile-edit-btns{display:flex; gap:12px; margin-top:12px;}

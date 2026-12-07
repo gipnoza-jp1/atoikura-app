@@ -4,6 +4,7 @@
 const NOW = new Date();
 const state = {
   profileName: "アトイクラユーザー",
+  profileImage: null,
   budget: 25000,
   startDay: 1,          // 月のはじまる日
   today: NOW.getDate(),
@@ -368,6 +369,7 @@ function saveData(){
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       profileName: state.profileName,
+      profileImage: state.profileImage,
       budget: state.budget,
       startDay: state.startDay,
       records: state.records,
@@ -383,6 +385,7 @@ function loadData(){
     if (!raw) return;
     const d = JSON.parse(raw);
     if (d.profileName) state.profileName = d.profileName;
+    if (d.profileImage) state.profileImage = d.profileImage;
     if (d.budget > 0) state.budget = d.budget;
     if (d.startDay) state.startDay = d.startDay;
     if (Array.isArray(d.records)) state.records = d.records;
@@ -395,8 +398,40 @@ function loadData(){
 // ---------- プロフィールの名前 ----------
 function renderProfile(){
   document.getElementById("profile-name").textContent = state.profileName;
-  document.getElementById("profile-avatar").textContent = state.profileName.charAt(0) || "ア";
+  const av = document.getElementById("profile-avatar");
+  if (state.profileImage){
+    av.innerHTML = `<img src="${state.profileImage}" alt="プロフィールアイコン">`;
+  } else {
+    av.textContent = state.profileName.charAt(0) || "ア";
+  }
 }
+document.getElementById("profile-image-btn").addEventListener("click", ()=>{
+  document.getElementById("profile-file").click();
+});
+document.getElementById("profile-image-reset").addEventListener("click", ()=>{
+  state.profileImage = null;
+  renderProfile();
+  saveData();
+});
+document.getElementById("profile-file").addEventListener("change", (e)=>{
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  const img = new Image();
+  img.onload = ()=>{
+    // 大きい画像は256pxまで縮めてから保存する（保存容量の節約）
+    const scale = Math.min(1, 256 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * scale);
+    c.height = Math.round(img.height * scale);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    state.profileImage = c.toDataURL("image/jpeg", 0.85);
+    URL.revokeObjectURL(img.src);
+    renderProfile();
+    saveData();
+  };
+  img.src = URL.createObjectURL(file);
+});
 document.getElementById("profile-view").addEventListener("click", ()=>{
   document.getElementById("profile-input").value = state.profileName;
   document.getElementById("profile-view").hidden = true;
