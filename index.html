@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="今月の食費、あといくら使えるかがひと目で分かるアプリ">
+<meta name="theme-color" content="#F28C28">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="アトイクラ">
+<title>アトイクラ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="phone">
+
+  <!-- 起動画面 -->
+  <section class="screen active" id="screen-splash">
+    <div class="splash-inner">
+      <!-- アプリのアイコン：後で本物の画像に差し替える（四角い仮画像） -->
+      <img src="atoikura_icon.png" alt="アプリアイコン" class="app-icon" id="app-icon">
+      <h1 class="app-name">アトイクラ</h1>
+      <p class="catchcopy">あと、いくら？</p>
+      <p class="app-desc">今月の食費、あといくら使えるかが<br>ひと目で分かるアプリ</p>
+      <button class="btn btn-primary btn-wide" data-go="budget">はじめる</button>
+    </div>
+  </section>
+
+  <!-- 月の予算設定 -->
+  <section class="screen" id="screen-budget">
+    <h2 class="screen-title">月の予算設定</h2>
+    <p class="note">月初めだけの設定だよ。<br>あとから設定で変えられるよ。</p>
+    <label class="field-label" for="budget-input">今月の食費の予算</label>
+    <div class="amount-box">
+      <input type="number" id="budget-input" value="25000" min="0" step="100">
+      <span class="unit">円</span>
+    </div>
+    <label class="field-label" for="startday-select">月のはじまる日</label>
+    <div class="select-row">
+      <select id="startday-select" class="day-select">
+        <option value="1" selected>1日</option>
+        <option value="5">5日</option>
+        <option value="10">10日</option>
+        <option value="15">15日</option>
+        <option value="20">20日</option>
+        <option value="25">25日</option>
+      </select>
+      <span class="chevron">›</span>
+    </div>
+    <button class="btn btn-soft btn-wide" id="same-as-last">前の月と同じ額にする</button>
+    <button class="btn btn-primary btn-wide btn-bottom" id="budget-decide">決定する</button>
+  </section>
+
+  <!-- あといくら（ホーム） -->
+  <section class="screen has-tab" id="screen-home">
+    <div class="title-row"><h2 class="screen-title">あといくら</h2><span class="month-label" id="home-month">12月</span></div>
+    <div class="card remain-card">
+      <p class="remain-label">今月あと</p>
+      <p class="remain-amount"><span id="remain-amount">8,200</span>円</p>
+      <p class="remain-message" id="remain-message">まだ余裕あるよ</p>
+      <div class="bar-bg"><div class="bar-fill" id="remain-bar"></div></div>
+      <p class="remain-sub">残り <span id="remain-pct">33</span>% ／ 予算 <span id="budget-view">25,000</span>円</p>
+    </div>
+    <div class="two-col">
+      <div class="card mini green">
+        <p class="mini-label">1日に使える目安</p>
+        <p class="mini-value">約 <span id="per-day">540</span>円</p>
+        <p class="mini-sub">あと<span id="days-left">15</span>日</p>
+      </div>
+      <div class="card mini">
+        <p class="mini-label">今月使った額</p>
+        <p class="mini-value"><span id="used-amount">16,800</span>円</p>
+        <p class="mini-sub">予算 <span class="budget-view2">25,000</span>円</p>
+      </div>
+    </div>
+    <h3 class="section-head">さいきんの記録</h3>
+    <ul class="record-list" id="recent-list"></ul>
+    <button class="btn btn-primary btn-wide" data-go="record">＋ 記録する</button>
+  </section>
+
+  <!-- 記録 -->
+  <section class="screen has-tab" id="screen-record">
+    <h2 class="screen-title">記録</h2>
+    <p class="note">金額を入れて、種類を選ぶだけ</p>
+    <p class="input-amount"><span id="record-amount">0</span></p>
+    <p class="input-unit">円</p>
+    <h3 class="field-label">種類</h3>
+    <div class="category-grid" id="category-grid">
+      <button class="category" data-cat="自炊">自炊</button>
+      <button class="category" data-cat="外食">外食</button>
+      <button class="category selected" data-cat="コンビニ">コンビニ</button>
+      <button class="category" data-cat="その他">その他</button>
+    </div>
+    <h3 class="field-label">日付</h3>
+    <div class="select-row"><input type="date" id="record-date-input" class="date-input"></div>
+    <p class="note" id="record-date-note">今日が選ばれているよ</p>
+    <h3 class="field-label">メモ（任意）</h3>
+    <input type="text" class="text-input" id="record-memo" placeholder="お昼ごはん">
+    <div class="keypad" id="record-keypad">
+      <button>1</button><button>2</button><button>3</button>
+      <button>4</button><button>5</button><button>6</button>
+      <button>7</button><button>8</button><button>9</button>
+      <span></span><button>0</button><button data-key="del">⌫</button>
+    </div>
+    <button class="btn btn-primary btn-wide" id="record-submit">記録する</button>
+  </section>
+
+  <!-- 記録完了 -->
+  <section class="screen has-tab" id="screen-done">
+    <div class="done-inner">
+      <div class="check-circle">✓</div>
+      <h2 class="done-title">記録できたよ</h2>
+      <p class="note" id="done-detail">コンビニ　850円</p>
+      <div class="card done-card">
+        <p class="remain-label">記録後の残り金額</p>
+        <p class="done-amount"><span id="done-remain">8,200</span>円</p>
+      </div>
+      <p class="remain-message">この調子で大丈夫だよ</p>
+      <button class="btn btn-primary btn-wide" data-go="home">あといくらへ戻る</button>
+    </div>
+  </section>
+
+  <!-- カレンダー -->
+  <section class="screen has-tab" id="screen-calendar">
+    <h2 class="screen-title">カレンダー</h2>
+    <div class="toggle">
+      <button class="toggle-btn active">カレンダー</button>
+      <button class="toggle-btn" data-go="graph">グラフ</button>
+    </div>
+    <div class="month-row">
+      <button class="month-nav" id="cal-prev" aria-label="前の月">‹</button>
+      <span class="month-name" id="cal-title">2026年 12月</span>
+      <button class="month-nav" id="cal-next" aria-label="次の月">›</button>
+    </div>
+    <p class="note center" id="cal-summary">あと15日 ／ 今月使った額 <span class="used-view">16,800</span>円</p>
+    <div class="cal-week"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <h3 class="section-head" id="cal-detail-title">12月16日の記録</h3>
+    <ul class="record-list" id="cal-detail-list"></ul>
+  </section>
+
+  <!-- グラフ -->
+  <section class="screen has-tab" id="screen-graph">
+    <h2 class="screen-title">グラフ</h2>
+    <div class="toggle">
+      <button class="toggle-btn" data-go="calendar">カレンダー</button>
+      <button class="toggle-btn active">グラフ</button>
+    </div>
+    <h3 class="field-label">月のグラフ</h3>
+    <div class="card chart-card"><div class="chart" id="month-chart"></div></div>
+    <h3 class="field-label">種類別の内訳</h3>
+    <ul class="breakdown" id="breakdown"></ul>
+    <p class="note center">使いすぎた日も、責めずにそのまま表示するよ</p>
+  </section>
+
+  <!-- 計算機 -->
+  <section class="screen has-tab" id="screen-calc">
+    <h2 class="screen-title">計算機</h2>
+    <p class="note">家族の分や食費以外を引いて、<br>食費だけを計算できるよ</p>
+    <div class="card calc-display">
+      <p class="calc-expr" id="calc-expr"></p>
+      <p class="calc-result"><span id="calc-result">0</span>円</p>
+    </div>
+    <div class="calc-keys" id="calc-keys">
+      <button>7</button><button>8</button><button>9</button><button class="op" data-op="÷">÷</button>
+      <button>4</button><button>5</button><button>6</button><button class="op" data-op="×">×</button>
+      <button>1</button><button>2</button><button>3</button><button class="op" data-op="−">−</button>
+      <button>0</button><button class="op" data-op="C">C</button><button class="op" data-op="=">=</button><button class="op" data-op="＋">＋</button>
+    </div>
+    <button class="btn btn-primary btn-wide press-anim" id="calc-to-record">この金額を記録に入れる</button>
+    <button class="btn btn-plain btn-wide" id="calc-clear">クリア</button>
+  </section>
+
+  <!-- 設定 -->
+  <section class="screen has-tab" id="screen-settings">
+    <h2 class="screen-title">設定</h2>
+    <div class="card profile">
+      <div class="avatar"></div>
+      <div><p class="profile-name">のざ</p><p class="note">プロフィール（ニックネーム）</p></div>
+    </div>
+    <ul class="setting-list">
+      <li class="setting-clickable" id="settings-budget"><span>月の予算・はじまる日</span><span class="setting-val"><span id="setting-budget-view">25,000</span>円 ／ <span id="setting-startday-view">1</span>日　設定し直す ›</span></li>
+      <li><span>通知設定</span><label class="switch"><input type="checkbox" id="notify-toggle" checked><span class="slider"></span></label></li>
+      <li><span>プラン確認</span><span class="setting-val">無料プラン ›</span></li>
+      <li><span>データ管理</span><span class="setting-val">›</span></li>
+      <li><span>アプリ情報</span><span class="setting-val">バージョン 1.0 ／ 利用規約 ›</span></li>
+    </ul>
+    <p class="note center">ログインなしでも使えるよ</p>
+  </section>
+
+  <!-- 下タブ -->
+  <nav class="tabbar" id="tabbar" hidden>
+    <button data-go="home" data-tab="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 11.5c.3-2.6 2-4 3.7-3.6.7-1.2 2.9-1.2 3.6 0 1.7-.4 3.4 1 3.7 3.6"/><path d="M4 11.5h16c0 4.2-3.6 7.5-8 7.5s-8-3.3-8-7.5z"/><path d="M9 21.5h6"/></svg>
+      あといくら</button>
+    <button data-go="record" data-tab="record">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L8 20l-5 1 1-5L17 3z"/></svg>
+      記録</button>
+    <button data-go="calendar" data-tab="calendar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 10.5h16"/><path d="M8 3.5v4M16 3.5v4"/></svg>
+      カレンダー</button>
+    <button data-go="calc" data-tab="calc">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3.5" width="12" height="17" rx="2"/><path d="M9.5 7.5h5"/><circle cx="9.5" cy="12" r=".4" fill="currentColor"/><circle cx="12" cy="12" r=".4" fill="currentColor"/><circle cx="14.5" cy="12" r=".4" fill="currentColor"/><circle cx="9.5" cy="15.5" r=".4" fill="currentColor"/><circle cx="12" cy="15.5" r=".4" fill="currentColor"/><circle cx="14.5" cy="15.5" r=".4" fill="currentColor"/></svg>
+      計算機</button>
+    <button data-go="settings" data-tab="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/><circle cx="9" cy="6.5" r="2.1" fill="#FFFFFF"/><circle cx="15" cy="12" r="2.1" fill="#FFFFFF"/><circle cx="7" cy="17.5" r="2.1" fill="#FFFFFF"/></svg>
+      設定</button>
+  </nav>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
