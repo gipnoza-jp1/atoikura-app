@@ -360,8 +360,42 @@ document.getElementById("calc-to-record").addEventListener("click", ()=>{
   go("record");
 });
 
+// ---------- データの保存（localStorage） ----------
+// 記録や設定をブラウザの中に保存する。更新・再起動・アプリの更新でも消えない
+const SAVE_KEY = "atoikura-save-v1";
+function saveData(){
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      budget: state.budget,
+      startDay: state.startDay,
+      records: state.records,
+      byDate: state.byDate,
+      breakdownByMonth: state.breakdownByMonth,
+      nextRecordId: state.nextRecordId,
+      notify: document.getElementById("notify-toggle").checked
+    }));
+  } catch(e) {}
+}
+function loadData(){
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d.budget > 0) state.budget = d.budget;
+    if (d.startDay) state.startDay = d.startDay;
+    if (Array.isArray(d.records)) state.records = d.records;
+    if (d.byDate) state.byDate = d.byDate;
+    if (d.breakdownByMonth) state.breakdownByMonth = d.breakdownByMonth;
+    if (d.nextRecordId) state.nextRecordId = d.nextRecordId;
+    if (typeof d.notify === "boolean")
+      document.getElementById("notify-toggle").checked = d.notify;
+  } catch(e) {}
+}
+document.getElementById("notify-toggle").addEventListener("change", saveData);
+
 // ---------- まとめ描画 ----------
-function renderAll(){ renderHome(); renderCalendar(); renderGraph(); }
+function renderAll(){ renderHome(); renderCalendar(); renderGraph(); saveData(); }
+loadData();
 resetRecordDate();
 renderSettings();
 renderAll();
