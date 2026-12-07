@@ -108,10 +108,33 @@ function deleteRecord(id){
   state.records.splice(i,1);
   renderAll();
 }
+let pendingDeleteId = null;
 function bindDeleteButtons(root){
   root.querySelectorAll("[data-del]").forEach(b=>
-    b.addEventListener("click", ()=>deleteRecord(parseInt(b.dataset.del,10))));
+    b.addEventListener("click", ()=>{
+      const id = parseInt(b.dataset.del,10);
+      const rec = state.records.find(r=>r.id===id);
+      if (!rec) return;
+      pendingDeleteId = id;
+      document.getElementById("delete-desc").textContent =
+        `${rec.month+1}月${rec.day}日　${rec.cat}　${yen(rec.amount)}円`;
+      document.getElementById("delete-modal").hidden = false;
+    }));
 }
+document.getElementById("delete-cancel").addEventListener("click", ()=>{
+  pendingDeleteId = null;
+  document.getElementById("delete-modal").hidden = true;
+});
+document.getElementById("delete-ok").addEventListener("click", ()=>{
+  document.getElementById("delete-modal").hidden = true;
+  if (pendingDeleteId !== null){ deleteRecord(pendingDeleteId); pendingDeleteId = null; }
+});
+document.getElementById("delete-modal").addEventListener("click", (e)=>{
+  if (e.target.id === "delete-modal"){
+    pendingDeleteId = null;
+    document.getElementById("delete-modal").hidden = true;
+  }
+});
 
 // ---------- 予算・はじまる日の設定 ----------
 function openBudget(returnTo){
@@ -242,22 +265,50 @@ function renderCalDetail(){
 }
 
 // ---------- グラフ ----------
+state.graphOffset = 0; // グラフの表示窓を何か月ずらしているか（0=今月まで）
 function renderGraph(){
-  // 直近7か月分。今月だけ実データ、過去月はサンプルの合計
-  const samples = [14200,15800,13900,17100,15400,16300];
+  // 表示中の7か月分。全部、実際の記録（byDate）から月ごとに合計する
   const months = [];
-  for (let i=6; i>=1; i--){
-    const dt = new Date(state.thisYear, state.thisMonth - i, 1);
-    months.push([`${dt.getMonth()+1}月`, samples[6-i]]);
+  for (let i=6; i>=0; i--){
+    const dt = new Date(state.thisYear, state.thisMonth - state.graphOffset - i, 1);
+    const prefix = monthKey(dt.getFullYear(), dt.getMonth()) + "-";
+    const total = Object.entries(state.byDate)
+      .filter(([k]) => k.startsWith(prefix))
+      .reduce((a,[,v]) => a+v, 0);
+    months.push([`${dt.getMonth()+1}月`, total]);
   }
-  months.push([`${state.thisMonth+1}月`, used()]);
-  const max = Math.max(...months.map(m=>m[1]));
+  const max = Math.max(1, ...months.map(m=>m[1]));
   document.getElementById("month-chart").innerHTML = months.map(([lab,v])=>
-    `<div class="col"><div class="bar" style="height:${Math.round(v/max*140)}px"></div><span class="lab">${lab}</span></div>`).join("");
+    `<div class="col"><span class="val">${yen(v)}</span><div class="bar" style="height:${v===0 ? 0 : Math.max(4, Math.round(v/max*130))}px"></div><span class="lab">${lab}</span></div>`).join("");
+  const firstDt = new Date(state.thisYear, state.thisMonth - state.graphOffset - 6, 1);
+  const lastDt = new Date(state.thisYear, state.thisMonth - state.graphOffset, 1);
+  document.getElementById("graph-range").textContent =
+    `${firstDt.getFullYear()}年${firstDt.getMonth()+1}月 〜 ${lastDt.getFullYear()}年${lastDt.getMonth()+1}月`;
+  document.getElementById("graph-next").disabled = (state.graphOffset === 0);
   const total = Math.max(1, used());
   document.getElementById("breakdown").innerHTML =
     Object.entries(monthBreakdown(state.thisYear, state.thisMonth)).map(([cat,v])=>
       `<li><span class="cat">${cat}</span><span class="track"><span class="fill" style="display:block;width:${Math.round(v/total*100)}%"></span></span><span class="amt">${yen(v)}円</span></li>`).join("");
+}
+
+// グラフの窓ずらし（ボタンとスライド）
+document.getElementById("graph-prev").addEventListener("click", ()=>{
+  if (state.graphOffset < 24){ state.graphOffset++; renderGraph(); }
+});
+document.getElementById("graph-next").addEventListener("click", ()=>{
+  if (state.graphOffset > 0){ state.graphOffset--; renderGraph(); }
+});
+{
+  const card = document.getElementById("chart-card");
+  let startX = null;
+  card.addEventListener("touchstart", (e)=>{ startX = e.changedTouches[0].clientX; }, {passive:true});
+  card.addEventListener("touchend", (e)=>{
+    if (startX === null) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    if (dx > 40 && state.graphOffset < 24){ state.graphOffset++; renderGraph(); }       // 右へスライド → 前の月へ
+    else if (dx < -40 && state.graphOffset > 0){ state.graphOffset--; renderGraph(); } // 左へスライド → 新しい月へ
+    startX = null;
+  }, {passive:true});
 }
 
 // ---------- 計算機 ----------

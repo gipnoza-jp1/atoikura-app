@@ -151,7 +151,13 @@
       <button class="toggle-btn active">グラフ</button>
     </div>
     <h3 class="field-label">月のグラフ</h3>
-    <div class="card chart-card"><div class="chart" id="month-chart"></div></div>
+    <div class="month-row">
+      <button class="month-nav" id="graph-prev" aria-label="もっと前の月">‹</button>
+      <span class="month-name" id="graph-range">直近7か月</span>
+      <button class="month-nav" id="graph-next" aria-label="新しい月へ">›</button>
+    </div>
+    <div class="card chart-card" id="chart-card"><div class="chart" id="month-chart"></div></div>
+    <p class="note center">グラフを左右にスライドしても月をずらせるよ</p>
     <h3 class="field-label">種類別の内訳</h3>
     <ul class="breakdown" id="breakdown"></ul>
     <p class="note center">使いすぎた日も、責めずにそのまま表示するよ</p>
@@ -191,6 +197,18 @@
     </ul>
     <p class="note center">ログインなしでも使えるよ</p>
   </section>
+
+  <!-- 削除の確認 -->
+  <div class="modal-overlay" id="delete-modal" hidden>
+    <div class="modal">
+      <p class="modal-title">この記録を消しますか？</p>
+      <p class="modal-desc" id="delete-desc"></p>
+      <div class="modal-btns">
+        <button class="btn btn-plain" id="delete-cancel">キャンセル</button>
+        <button class="btn btn-danger" id="delete-ok">消す</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 下タブ -->
   <nav class="tabbar" id="tabbar" hidden>

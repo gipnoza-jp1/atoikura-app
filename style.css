@@ -121,6 +121,7 @@ body{
 .chart .bar{width:26px; border-radius:6px 6px 0 0; background:var(--green); transition:height .5s ease;}
 .chart .col:last-child .bar{background:var(--orange);}
 .chart .lab{font-size:10px; color:var(--muted);}
+.chart .val{font-size:9px; color:var(--muted);}
 .breakdown{list-style:none;}
 .breakdown li{background:#fff; border-radius:12px; padding:14px 16px; display:flex; align-items:center; gap:12px; margin-bottom:10px;}
 .breakdown .cat{font-weight:700; font-size:14px; min-width:52px;}
@@ -152,11 +153,24 @@ body{
 .switch input:checked + .slider{background:var(--green);}
 .switch input:checked + .slider:before{transform:translateX(24px);}
 
+/* 削除の確認モーダル */
+.modal-overlay{position:fixed; inset:0; background:rgba(43,43,43,.45); display:flex; align-items:center; justify-content:center; z-index:30; padding:24px;}
+.modal-overlay[hidden]{display:none;}
+.modal{background:#fff; border-radius:20px; padding:24px; width:100%; max-width:342px; text-align:center;}
+.modal-title{font-size:17px; font-weight:700;}
+.modal-desc{color:var(--muted); font-size:14px; margin:12px 0 20px;}
+.modal-btns{display:flex; gap:12px;}
+.modal-btns .btn{flex:1;}
+.modal-btns .btn-plain{margin-top:0; background:var(--light-green); color:var(--green);}
+.btn-danger{background:#D64541; color:#fff;}
+
 /* 追加機能（削除・月移動・設定し直し） */
 .day-select{border:none; outline:none; background:transparent; font-size:14px; color:var(--dark); font-family:inherit; cursor:pointer;}
 .date-input{border:none; outline:none; background:transparent; font-size:15px; color:var(--dark); font-family:inherit; width:100%; cursor:pointer;}
 .month-nav{border:none; background:#fff; width:38px; height:38px; border-radius:50%; font-size:20px; color:var(--muted); cursor:pointer; line-height:1;}
 .month-nav:active{background:var(--light-orange);}
+.month-nav:disabled{opacity:.3;}
+.chart-card{touch-action:pan-y;}
 .setting-clickable{cursor:pointer;}
 .setting-clickable:active{background:var(--light-orange);}
 .del-btn{border:none; background:var(--light-orange); color:var(--orange-dark); border-radius:8px; font-size:11px; font-weight:700; padding:6px 9px; cursor:pointer; flex-shrink:0;}
