@@ -59,7 +59,7 @@ function go(name){
   tabbar.hidden = !hasTab;
   document.querySelectorAll(".tabbar button").forEach(b=>
     b.classList.toggle("active", b.dataset.tab === tabOf[name]));
-  if (name === "record") resetRecordDate();
+  if (name === "record" && !state.editOpening) resetRecordForm();
   window.scrollTo(0,0);
 }
 document.querySelectorAll("[data-go]").forEach(b=>
@@ -97,7 +97,7 @@ function renderHome(){
   document.getElementById("home-month").textContent = `${state.thisMonth+1}月`;
   const list = document.getElementById("recent-list");
   list.innerHTML = state.records.slice(0,3).map(rec=>
-    `<li><span class="cat">${rec.cat}</span><span class="desc">${rec.month+1}/${rec.day}　${rec.desc}</span><span class="amt">${yen(rec.amount)}円</span><button class="del-btn" data-del="${rec.id}">削除</button></li>`
+    `<li><span class="cat">${rec.cat}</span><span class="desc">${rec.month+1}/${rec.day}　${rec.desc}</span><span class="amt">${yen(rec.amount)}円</span><button class="edit-btn" data-edit="${rec.id}">編集</button><button class="del-btn" data-del="${rec.id}">削除</button></li>`
   ).join("") || `<li><span class="desc">記録はまだないよ</span></li>`;
   bindDeleteButtons(list);
 }
@@ -117,6 +117,8 @@ function deleteRecord(id){
 }
 let pendingDeleteId = null;
 function bindDeleteButtons(root){
+  root.querySelectorAll("[data-edit]").forEach(b=>
+    b.addEventListener("click", ()=>openEdit(parseInt(b.dataset.edit,10))));
   root.querySelectorAll("[data-del]").forEach(b=>
     b.addEventListener("click", ()=>{
       const id = parseInt(b.dataset.del,10);
@@ -190,6 +192,34 @@ function resetRecordDate(){
   input.value = todayISO();
   updateRecordDateNote();
 }
+// 記録画面を「新規入力」の状態に戻す（編集モードも解除）
+function resetRecordForm(){
+  state.editingId = null;
+  document.getElementById("record-submit").textContent = "記録する";
+  state.recordAmount = "0";
+  document.getElementById("record-amount").textContent = "0";
+  document.getElementById("record-memo").value = "";
+  resetRecordDate();
+}
+// 編集ボタン：記録画面にその記録の内容を入れて開く
+function openEdit(id){
+  const rec = state.records.find(r=>r.id===id);
+  if (!rec) return;
+  state.editOpening = true;
+  state.editingId = id;
+  go("record");
+  state.editOpening = false;
+  state.recordAmount = String(rec.amount);
+  document.getElementById("record-amount").textContent = yen(rec.amount);
+  state.recordCat = rec.cat;
+  document.querySelectorAll("#category-grid .category").forEach(x=>
+    x.classList.toggle("selected", x.dataset.cat === rec.cat));
+  const p = n => String(n).padStart(2,"0");
+  document.getElementById("record-date-input").value = `${rec.year}-${p(rec.month+1)}-${p(rec.day)}`;
+  updateRecordDateNote();
+  document.getElementById("record-memo").value = (rec.desc === "メモなし") ? "" : rec.desc;
+  document.getElementById("record-submit").textContent = "変更を保存する";
+}
 function updateRecordDateNote(){
   const input = document.getElementById("record-date-input");
   const note = document.getElementById("record-date-note");
@@ -206,7 +236,22 @@ document.getElementById("record-submit").addEventListener("click", ()=>{
   const dv = document.getElementById("record-date-input").value || todayISO();
   const [ry, rm, rd] = dv.split("-").map(Number);
   const recMonth = rm - 1;
-  state.records.unshift({id:state.nextRecordId++, day:rd, month:recMonth, year:ry, cat:state.recordCat, desc:memo, amount});
+  if (state.editingId !== null && state.editingId !== undefined){
+    // 編集中：古い分の集計を引いてから、新しい内容で入れ直す
+    const rec = state.records.find(r=>r.id===state.editingId);
+    if (rec){
+      const oldKey = dateKey(rec.year, rec.month, rec.day);
+      state.byDate[oldKey] = (state.byDate[oldKey] || 0) - rec.amount;
+      if (state.byDate[oldKey] <= 0) delete state.byDate[oldKey];
+      monthBreakdown(rec.year, rec.month)[rec.cat] -= rec.amount;
+      rec.day = rd; rec.month = recMonth; rec.year = ry;
+      rec.cat = state.recordCat; rec.desc = memo; rec.amount = amount;
+    }
+    state.editingId = null;
+    document.getElementById("record-submit").textContent = "記録する";
+  } else {
+    state.records.unshift({id:state.nextRecordId++, day:rd, month:recMonth, year:ry, cat:state.recordCat, desc:memo, amount});
+  }
   const dk = dateKey(ry, recMonth, rd);
   state.byDate[dk] = (state.byDate[dk] || 0) + amount;
   monthBreakdown(ry, recMonth)[state.recordCat] += amount;
@@ -268,7 +313,7 @@ function renderCalDetail(){
     return;
   }
   list.innerHTML = recs.map(r=>
-    `<li><span class="cat">${r.cat}</span><span class="desc">${r.desc}</span><span class="amt">${yen(r.amount)}円</span><button class="del-btn" data-del="${r.id}">削除</button></li>`).join("");
+    `<li><span class="cat">${r.cat}</span><span class="desc">${r.desc}</span><span class="amt">${yen(r.amount)}円</span><button class="edit-btn" data-edit="${r.id}">編集</button><button class="del-btn" data-del="${r.id}">削除</button></li>`).join("");
   bindDeleteButtons(list);
 }
 
