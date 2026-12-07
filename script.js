@@ -5,6 +5,7 @@ const NOW = new Date();
 const state = {
   profileName: "アトイクラユーザー",
   profileImage: null,
+  setupDone: false,
   budget: 25000,
   startDay: 1,          // 月のはじまる日
   today: NOW.getDate(),
@@ -63,7 +64,11 @@ function go(name){
 }
 document.querySelectorAll("[data-go]").forEach(b=>
   b.addEventListener("click", ()=>{
-    if (b.dataset.go === "budget"){ openBudget("home"); return; }
+    if (b.dataset.go === "budget"){
+      // 予算設定が済んでいたら、設定画面を飛ばして直接ホームへ
+      if (state.setupDone){ go("home"); } else { openBudget("home"); }
+      return;
+    }
     go(b.dataset.go);
   }));
 
@@ -153,6 +158,7 @@ document.getElementById("budget-decide").addEventListener("click", ()=>{
   const v = parseInt(document.getElementById("budget-input").value, 10);
   if (!isNaN(v) && v > 0) state.budget = v;
   state.startDay = parseInt(document.getElementById("startday-select").value, 10) || 1;
+  state.setupDone = true;
   renderSettings(); renderAll();
   go(state.budgetReturn);
 });
@@ -368,6 +374,7 @@ const SAVE_KEY = "atoikura-save-v1";
 function saveData(){
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
+      setupDone: state.setupDone,
       profileName: state.profileName,
       profileImage: state.profileImage,
       budget: state.budget,
@@ -384,6 +391,8 @@ function loadData(){
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return;
     const d = JSON.parse(raw);
+    // 保存データがある＝初回設定は済んでいるものとして扱う（古い保存データにも対応）
+    state.setupDone = true;
     if (d.profileName) state.profileName = d.profileName;
     if (d.profileImage) state.profileImage = d.profileImage;
     if (d.budget > 0) state.budget = d.budget;
