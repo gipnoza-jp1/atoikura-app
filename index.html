@@ -184,16 +184,19 @@
   <!-- 設定 -->
   <section class="screen has-tab" id="screen-settings">
     <h2 class="screen-title">設定</h2>
-    <div class="card profile">
-      <div class="avatar"></div>
-      <div><p class="profile-name">のざ</p><p class="note">プロフィール（ニックネーム）</p></div>
+    <div class="card profile" id="profile-view">
+      <div class="avatar" id="profile-avatar">ア</div>
+      <div><p class="profile-name" id="profile-name">アトイクラユーザー</p><p class="note">タップで名前を変更できるよ</p></div>
+    </div>
+    <div class="card profile-edit" id="profile-edit" hidden>
+      <input type="text" class="memo-input" id="profile-input" maxlength="20" placeholder="名前を入力">
+      <div class="profile-edit-btns">
+        <button class="btn btn-plain" id="profile-cancel">キャンセル</button>
+        <button class="btn btn-primary" id="profile-save">保存する</button>
+      </div>
     </div>
     <ul class="setting-list">
       <li class="setting-clickable" id="settings-budget"><span>月の予算・はじまる日</span><span class="setting-val"><span id="setting-budget-view">25,000</span>円 ／ <span id="setting-startday-view">1</span>日　設定し直す ›</span></li>
-      <li><span>通知設定</span><label class="switch"><input type="checkbox" id="notify-toggle" checked><span class="slider"></span></label></li>
-      <li><span>プラン確認</span><span class="setting-val">無料プラン ›</span></li>
-      <li><span>データ管理</span><span class="setting-val">›</span></li>
-      <li><span>アプリ情報</span><span class="setting-val">バージョン 1.0 ／ 利用規約 ›</span></li>
     </ul>
     <p class="note center">ログインなしでも使えるよ</p>
   </section>

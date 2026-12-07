@@ -139,8 +139,14 @@ body{
 .calc-keys .op{background:var(--light-green); color:var(--green);}
 
 /* 設定 */
-.profile{display:flex; gap:16px; align-items:center; border-radius:16px; margin-top:16px;}
-.avatar{width:52px; height:52px; border-radius:50%; background:var(--light-orange);}
+.profile{display:flex; gap:16px; align-items:center; border-radius:16px; margin-top:16px; cursor:pointer;}
+.profile[hidden]{display:none;}
+.avatar{width:52px; height:52px; border-radius:50%; background:var(--light-orange); display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; color:var(--orange-dark); flex:none;}
+.profile-edit{border-radius:16px; margin-top:16px;}
+.profile-edit[hidden]{display:none;}
+.profile-edit-btns{display:flex; gap:12px; margin-top:12px;}
+.profile-edit-btns .btn{flex:1;}
+.profile-edit-btns .btn-plain{margin-top:0; background:var(--light-green); color:var(--green);}
 .profile-name{font-size:17px; font-weight:700;}
 .profile .note{margin:2px 0 0;}
 .setting-list{list-style:none; margin-top:16px;}

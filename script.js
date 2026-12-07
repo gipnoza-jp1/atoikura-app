@@ -3,6 +3,7 @@
 // 記録は最初は空っぽ。記録すると日ごとの金額・内訳に反映される
 const NOW = new Date();
 const state = {
+  profileName: "アトイクラユーザー",
   budget: 25000,
   startDay: 1,          // 月のはじまる日
   today: NOW.getDate(),
@@ -366,13 +367,13 @@ const SAVE_KEY = "atoikura-save-v1";
 function saveData(){
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
+      profileName: state.profileName,
       budget: state.budget,
       startDay: state.startDay,
       records: state.records,
       byDate: state.byDate,
       breakdownByMonth: state.breakdownByMonth,
-      nextRecordId: state.nextRecordId,
-      notify: document.getElementById("notify-toggle").checked
+      nextRecordId: state.nextRecordId
     }));
   } catch(e) {}
 }
@@ -381,21 +382,44 @@ function loadData(){
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return;
     const d = JSON.parse(raw);
+    if (d.profileName) state.profileName = d.profileName;
     if (d.budget > 0) state.budget = d.budget;
     if (d.startDay) state.startDay = d.startDay;
     if (Array.isArray(d.records)) state.records = d.records;
     if (d.byDate) state.byDate = d.byDate;
     if (d.breakdownByMonth) state.breakdownByMonth = d.breakdownByMonth;
     if (d.nextRecordId) state.nextRecordId = d.nextRecordId;
-    if (typeof d.notify === "boolean")
-      document.getElementById("notify-toggle").checked = d.notify;
   } catch(e) {}
 }
-document.getElementById("notify-toggle").addEventListener("change", saveData);
+
+// ---------- プロフィールの名前 ----------
+function renderProfile(){
+  document.getElementById("profile-name").textContent = state.profileName;
+  document.getElementById("profile-avatar").textContent = state.profileName.charAt(0) || "ア";
+}
+document.getElementById("profile-view").addEventListener("click", ()=>{
+  document.getElementById("profile-input").value = state.profileName;
+  document.getElementById("profile-view").hidden = true;
+  document.getElementById("profile-edit").hidden = false;
+  document.getElementById("profile-input").focus();
+});
+document.getElementById("profile-cancel").addEventListener("click", ()=>{
+  document.getElementById("profile-view").hidden = false;
+  document.getElementById("profile-edit").hidden = true;
+});
+document.getElementById("profile-save").addEventListener("click", ()=>{
+  const name = document.getElementById("profile-input").value.trim();
+  if (name) state.profileName = name;
+  renderProfile();
+  saveData();
+  document.getElementById("profile-view").hidden = false;
+  document.getElementById("profile-edit").hidden = true;
+});
 
 // ---------- まとめ描画 ----------
 function renderAll(){ renderHome(); renderCalendar(); renderGraph(); saveData(); }
 loadData();
+renderProfile();
 resetRecordDate();
 renderSettings();
 renderAll();
