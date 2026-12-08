@@ -406,11 +406,12 @@ document.getElementById("calc-clear").addEventListener("click", ()=>{
 });
 document.getElementById("calc-to-record").addEventListener("click", ()=>{
   const v = state.calc.value;
+  // 先に記録画面へ移ってから金額を入れる（画面を開くときの初期化で消えないように）
+  go("record");
   if (v > 0){
     state.recordAmount = String(v);
     document.getElementById("record-amount").textContent = yen(v);
   }
-  go("record");
 });
 
 // ---------- データの保存（localStorage） ----------

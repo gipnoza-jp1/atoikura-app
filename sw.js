@@ -1,7 +1,7 @@
 // アトイクラ Service Worker
 // アプリのファイルをキャッシュして、オフラインでも開けるようにする
 // ※ファイルを更新したら CACHE_NAME の番号を上げること（例: v2）
-const CACHE_NAME = "atoikura-v12";
+const CACHE_NAME = "atoikura-v13";
 const ASSETS = [
   "./",
   "./index.html",
