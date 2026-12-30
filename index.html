@@ -158,7 +158,7 @@
     </div>
     <div class="card chart-card" id="chart-card"><div class="chart" id="month-chart"></div></div>
     <p class="note center">グラフを左右にスライドしても月をずらせるよ</p>
-    <h3 class="field-label">種類別の内訳</h3>
+    <h3 class="field-label" id="breakdown-title">種類別の内訳</h3>
     <ul class="breakdown" id="breakdown"></ul>
     <p class="note center">使いすぎた日も、責めずにそのまま表示するよ</p>
   </section>
@@ -184,10 +184,10 @@
   <!-- 設定 -->
   <section class="screen has-tab" id="screen-settings">
     <h2 class="screen-title">設定</h2>
-    <div class="card profile" id="profile-view">
+    <button type="button" class="card profile" id="profile-view">
       <div class="avatar" id="profile-avatar">ア</div>
       <div><p class="profile-name" id="profile-name">アトイクラユーザー</p><p class="note">タップで名前を変更できるよ</p></div>
-    </div>
+    </button>
     <div class="card profile-edit" id="profile-edit" hidden>
       <input type="file" id="profile-file" accept="image/*" hidden>
       <div class="profile-edit-btns top">
@@ -201,15 +201,15 @@
       </div>
     </div>
     <ul class="setting-list">
-      <li class="setting-clickable" id="settings-budget"><span>月の予算・はじまる日</span><span class="setting-val"><span id="setting-budget-view">25,000</span>円 ／ <span id="setting-startday-view">1</span>日　設定し直す ›</span></li>
+      <li><button type="button" class="setting-clickable" id="settings-budget"><span>月の予算・はじまる日</span><span class="setting-val"><span id="setting-budget-view">25,000</span>円 ／ <span id="setting-startday-view">1</span>日　設定し直す ›</span></button></li>
     </ul>
     <p class="note center">ログインなしでも使えるよ</p>
   </section>
 
   <!-- 削除の確認 -->
-  <div class="modal-overlay" id="delete-modal" hidden>
+  <div class="modal-overlay" id="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-title" aria-describedby="delete-desc" hidden>
     <div class="modal">
-      <p class="modal-title">この記録を消しますか？</p>
+      <p class="modal-title" id="delete-title">この記録を消しますか？</p>
       <p class="modal-desc" id="delete-desc"></p>
       <div class="modal-btns">
         <button class="btn btn-plain" id="delete-cancel">キャンセル</button>

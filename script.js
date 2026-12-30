@@ -116,6 +116,31 @@ function deleteRecord(id){
   renderAll();
 }
 let pendingDeleteId = null;
+let deleteReturnFocus = null;
+const deleteModal = document.getElementById("delete-modal");
+function openDeleteModal(id, rec){
+  pendingDeleteId = id;
+  deleteReturnFocus = document.activeElement;
+  document.getElementById("delete-desc").textContent =
+    `${rec.month+1}月${rec.day}日　${rec.cat}　${yen(rec.amount)}円`;
+  deleteModal.hidden = false;
+  document.getElementById("delete-cancel").focus();
+}
+function closeDeleteModal(){
+  deleteModal.hidden = true;
+  const target = deleteReturnFocus;
+  deleteReturnFocus = null;
+  if (target && target.isConnected && !target.disabled){
+    target.focus();
+    if (document.activeElement === target) return;
+  }
+  const activeScreen = document.querySelector(".screen.active");
+  const fallback = activeScreen && activeScreen.querySelector(".screen-title");
+  if (fallback){
+    fallback.setAttribute("tabindex", "-1");
+    fallback.focus();
+  }
+}
 function bindDeleteButtons(root){
   root.querySelectorAll("[data-edit]").forEach(b=>
     b.addEventListener("click", ()=>openEdit(parseInt(b.dataset.edit,10))));
@@ -124,24 +149,40 @@ function bindDeleteButtons(root){
       const id = parseInt(b.dataset.del,10);
       const rec = state.records.find(r=>r.id===id);
       if (!rec) return;
-      pendingDeleteId = id;
-      document.getElementById("delete-desc").textContent =
-        `${rec.month+1}月${rec.day}日　${rec.cat}　${yen(rec.amount)}円`;
-      document.getElementById("delete-modal").hidden = false;
+      openDeleteModal(id, rec);
     }));
 }
 document.getElementById("delete-cancel").addEventListener("click", ()=>{
   pendingDeleteId = null;
-  document.getElementById("delete-modal").hidden = true;
+  closeDeleteModal();
 });
 document.getElementById("delete-ok").addEventListener("click", ()=>{
-  document.getElementById("delete-modal").hidden = true;
-  if (pendingDeleteId !== null){ deleteRecord(pendingDeleteId); pendingDeleteId = null; }
+  if (pendingDeleteId !== null) deleteRecord(pendingDeleteId);
+  pendingDeleteId = null;
+  closeDeleteModal();
 });
-document.getElementById("delete-modal").addEventListener("click", (e)=>{
+deleteModal.addEventListener("click", (e)=>{
   if (e.target.id === "delete-modal"){
     pendingDeleteId = null;
-    document.getElementById("delete-modal").hidden = true;
+    closeDeleteModal();
+  }
+});
+deleteModal.addEventListener("keydown", (e)=>{
+  if (e.key === "Escape"){
+    e.preventDefault();
+    pendingDeleteId = null;
+    closeDeleteModal();
+    return;
+  }
+  if (e.key !== "Tab") return;
+  const focusable = [...deleteModal.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+    .filter(el=>el.getClientRects().length > 0);
+  if (!focusable.length){ e.preventDefault(); return; }
+  const first = focusable[0], last = focusable[focusable.length-1];
+  if (e.shiftKey && (document.activeElement === first || !deleteModal.contains(document.activeElement))){
+    e.preventDefault(); last.focus();
+  } else if (!e.shiftKey && (document.activeElement === last || !deleteModal.contains(document.activeElement))){
+    e.preventDefault(); first.focus();
   }
 });
 
@@ -293,8 +334,11 @@ function renderCalendar(){
     const d=document.createElement("div"); d.className="cal-cell empty"; grid.appendChild(d);
   }
   for (let day=1; day<=daysInMonth; day++){
-    const d=document.createElement("div");
+    const d=document.createElement("button");
+    d.type = "button";
     d.className = "cal-cell" + (isThisMonth() && day===state.today ? " today" : "") + (day===state.selectedDay ? " selected" : "");
+    d.setAttribute("aria-pressed", day===state.selectedDay ? "true" : "false");
+    if (isThisMonth() && day===state.today) d.setAttribute("aria-current", "date");
     d.innerHTML = `<div class="day">${day}</div>` +
       (daily[day] ? `<div class="amt">${yen(daily[day])}</div>` : "");
     d.addEventListener("click", ()=>{ state.selectedDay = day; renderCalendar(); });
@@ -338,9 +382,12 @@ function renderGraph(){
   document.getElementById("graph-range").textContent =
     `${firstDt.getFullYear()}年${firstDt.getMonth()+1}月 〜 ${lastDt.getFullYear()}年${lastDt.getMonth()+1}月`;
   document.getElementById("graph-next").disabled = (state.graphOffset === 0);
-  const total = Math.max(1, used());
+  const breakdown = monthBreakdown(lastDt.getFullYear(), lastDt.getMonth());
+  const total = Math.max(1, Object.values(breakdown).reduce((sum, value)=>sum+value,0));
+  document.getElementById("breakdown-title").textContent =
+    `${lastDt.getFullYear()}年${lastDt.getMonth()+1}月の種類別の内訳`;
   document.getElementById("breakdown").innerHTML =
-    Object.entries(monthBreakdown(state.thisYear, state.thisMonth)).map(([cat,v])=>
+    Object.entries(breakdown).map(([cat,v])=>
       `<li><span class="cat">${cat}</span><span class="track"><span class="fill" style="display:block;width:${Math.round(v/total*100)}%"></span></span><span class="amt">${yen(v)}円</span></li>`).join("");
 }
 
